@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>레이짐 PT 다짐서 / 결과서</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif; background: #f5f5f3; color: #1a1a1a; min-height: 100vh; }
+  .app { max-width: 640px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  .header { text-align: center; margin-bottom: 1.5rem; }
+  .header h1 { font-size: 18px; font-weight: 600; color: #1a1a1a; }
+  .header p { font-size: 13px; color: #888; margin-top: 4px; }
+  .tab-bar { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+  .tab { flex: 1; padding: 11px; border: 1px solid #ddd; border-radius: 10px; background: #fff; color: #888; font-size: 15px; font-weight: 500; cursor: pointer; text-align: center; transition: all 0.15s; }
+  .tab.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .section { background: #fff; border: 1px solid #e8e8e8; border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+  .section-title { font-size: 11px; font-weight: 600; color: #aaa; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .field { margin-bottom: 1rem; }
+  .field:last-child { margin-bottom: 0; }
+  .label { font-size: 13px; color: #555; margin-bottom: 6px; display: block; }
+  .sublabel { font-size: 12px; color: #aaa; margin-bottom: 6px; display: block; }
+  input[type="text"], input[type="date"], input[type="number"], textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid #e0e0e0; border-radius: 8px;
+    background: #fafafa; color: #1a1a1a; font-size: 15px; font-family: inherit;
+    -webkit-appearance: none; appearance: none;
+  }
+  input:focus, textarea:focus { outline: none; border-color: #1a1a1a; background: #fff; }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .check-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .check-item { padding: 8px 14px; border: 1px solid #e0e0e0; border-radius: 8px; cursor: pointer; font-size: 14px; background: #fff; color: #555; transition: all 0.15s; user-select: none; }
+  .check-item.selected { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .goal-type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .goal-card { padding: 14px; border: 1px solid #e0e0e0; border-radius: 10px; cursor: pointer; background: #fff; transition: all 0.15s; }
+  .goal-card.selected { border-color: #1a1a1a; background: #f8f8f8; }
+  .goal-card .goal-name { font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 3px; }
+  .goal-card .goal-desc { font-size: 12px; color: #aaa; }
+  .dynamic-fields { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #f0f0f0; }
+  .sig-wrap { position: relative; }
+  .sig-canvas { width: 100%; height: 130px; border: 1px solid #e0e0e0; border-radius: 8px; background: #fafafa; cursor: crosshair; display: block; touch-action: none; }
+  .sig-actions { display: flex; justify-content: flex-end; margin-top: 6px; }
+  .btn-clear { font-size: 13px; color: #aaa; background: none; border: none; cursor: pointer; padding: 4px 8px; }
+  .submit-btn { width: 100%; padding: 15px; background: #1a1a1a; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; color: #fff; cursor: pointer; margin-top: 0.5rem; transition: all 0.15s; }
+  .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .submit-btn:active { transform: scale(0.98); }
+  .trainer-section { background: #f8f8f8; border: 1px dashed #ddd; border-radius: 10px; padding: 1rem; margin-top: 0.75rem; }
+  .trainer-label { font-size: 11px; font-weight: 600; color: #aaa; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px; display: block; }
+  .before-after { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
+  .arrow { font-size: 18px; color: #ccc; text-align: center; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1a1a1a; color: #fff; padding: 12px 24px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #111; color: #f0f0f0; }
+    .section { background: #1c1c1e; border-color: #2c2c2e; }
+    .tab { background: #1c1c1e; border-color: #2c2c2e; color: #888; }
+    .tab.active { background: #f0f0f0; color: #111; border-color: #f0f0f0; }
+    input[type="text"], input[type="date"], input[type="number"], textarea { background: #2c2c2e; border-color: #3c3c3e; color: #f0f0f0; }
+    .goal-card { background: #1c1c1e; border-color: #2c2c2e; }
+    .goal-card .goal-name { color: #f0f0f0; }
+    .goal-card.selected { background: #2c2c2e; border-color: #f0f0f0; }
+    .check-item { background: #1c1c1e; border-color: #2c2c2e; color: #aaa; }
+    .check-item.selected { background: #f0f0f0; color: #111; border-color: #f0f0f0; }
+    .sig-canvas { background: #2c2c2e; border-color: #3c3c3e; }
+    .trainer-section { background: #2c2c2e; border-color: #3c3c3e; }
+    .submit-btn { background: #f0f0f0; color: #111; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>레이짐 PT</h1>
+    <p>다짐서 / 결과서</p>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('pledge')">다짐서</div>
+    <div class="tab" onclick="switchTab('result')">결과서</div>
+  </div>
+
+  <!-- 다짐서 -->
+  <div id="tab-pledge" class="page active">
+    <div class="section">
+      <div class="section-title">기본 정보</div>
+      <div class="row">
+        <div class="field"><label class="label">이름</label><input type="text" id="p-name" placeholder="홍길동"></div>
+        <div class="field"><label class="label">연락처</label><input type="text" id="p-phone" placeholder="010-0000-0000"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label class="label">PT 시작일</label><input type="date" id="p-start"></div>
+        <div class="field"><label class="label">PT 횟수</label><input type="number" id="p-sessions" placeholder="예) 20" min="1"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">특이사항</div>
+      <div class="check-group" id="p-special">
+        <div class="check-item" onclick="toggleCheck(this,'p-special')">임신 중</div>
+        <div class="check-item" onclick="toggleCheck(this,'p-special')">부상·수술 이력</div>
+        <div class="check-item" onclick="toggleCheck(this,'p-special')">만성질환</div>
+        <div class="check-item selected" id="p-special-none" onclick="toggleNone('p-special')">해당 없음</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">목표 유형</div>
+      <div class="goal-type-grid">
+        <div class="goal-card" onclick="selectGoal('body',this,'p')"><div class="goal-name">체성분</div><div class="goal-desc">체중, 체지방 감량·증가</div></div>
+        <div class="goal-card" onclick="selectGoal('strength',this,'p')"><div class="goal-name">근력</div><div class="goal-desc">3대 운동, 수행 능력</div></div>
+        <div class="goal-card" onclick="selectGoal('posture',this,'p')"><div class="goal-name">자세·재활</div><div class="goal-desc">통증 완화, 자세 교정</div></div>
+        <div class="goal-card" onclick="selectGoal('independence',this,'p')"><div class="goal-name">운동 자립</div><div class="goal-desc">혼자 운동 루틴 구축</div></div>
+      </div>
+      <div class="dynamic-fields" id="p-goal-fields" style="display:none;"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">다짐</div>
+      <div class="field">
+        <label class="label">어떤 마음으로 시작하게 됐나요?</label>
+        <textarea id="p-motivation" placeholder="자유롭게 적어주세요"></textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">서명</div>
+      <canvas class="sig-canvas" id="sig-pledge"></canvas>
+      <div class="sig-actions"><button class="btn-clear" onclick="clearSig('sig-pledge')">지우기</button></div>
+    </div>
+
+    <button class="submit-btn" id="btn-pledge" onclick="submitPledge()">저장하기</button>
+  </div>
+
+  <!-- 결과서 -->
+  <div id="tab-result" class="page">
+    <div class="section">
+      <div class="section-title">기본 정보</div>
+      <div class="row">
+        <div class="field"><label class="label">이름</label><input type="text" id="r-name" placeholder="홍길동"></div>
+        <div class="field"><label class="label">작성 날짜</label><input type="date" id="r-date"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">목표 수치 비교</div>
+      <div class="goal-type-grid">
+        <div class="goal-card" onclick="selectGoal('body',this,'r')"><div class="goal-name">체성분</div><div class="goal-desc">체중, 체지방 감량·증가</div></div>
+        <div class="goal-card" onclick="selectGoal('strength',this,'r')"><div class="goal-name">근력</div><div class="goal-desc">3대 운동, 수행 능력</div></div>
+        <div class="goal-card" onclick="selectGoal('posture',this,'r')"><div class="goal-name">자세·재활</div><div class="goal-desc">통증 완화, 자세 교정</div></div>
+        <div class="goal-card" onclick="selectGoal('independence',this,'r')"><div class="goal-name">운동 자립</div><div class="goal-desc">혼자 운동 루틴 구축</div></div>
+        <div class="goal-card" onclick="selectGoal('special',this,'r')"><div class="goal-name">특이케이스</div><div class="goal-desc">임신, 부상, 만성질환</div></div>
+      </div>
+      <div class="dynamic-fields" id="r-goal-fields" style="display:none;"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">가장 변화를 느낀 부분</div>
+      <div id="r-change-options">
+        <div class="check-group"><div class="check-item">목표 유형을 먼저 선택해주세요</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">앞으로의 계획</div>
+      <div class="check-group" id="r-plan">
+        <div class="check-item" onclick="selectPlan(this)">재등록할게요</div>
+        <div class="check-item" onclick="selectPlan(this)">혼자 해볼게요</div>
+        <div class="check-item" onclick="selectPlan(this)">잠깐 쉴게요</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">트레이너에게 한마디</div>
+      <textarea id="r-message" placeholder="트레이너에게 전하고 싶은 말을 적어주세요"></textarea>
+      <div class="trainer-section">
+        <span class="trainer-label">트레이너 소견 (트레이너 작성)</span>
+        <textarea id="r-trainer-note" placeholder="회원의 변화와 앞으로의 방향에 대해 작성해주세요"></textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">서명</div>
+      <canvas class="sig-canvas" id="sig-result"></canvas>
+      <div class="sig-actions"><button class="btn-clear" onclick="clearSig('sig-result')">지우기</button></div>
+    </div>
+
+    <button class="submit-btn" id="btn-result" onclick="submitResult()">저장하기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwLkFNSfPnWLZh0fupqy5SWdHj8PZ-44UQioproPGi2LNGvsI4mqs42E_Yt9YY3C9oqzw/exec';
+let selectedPledgeGoal = null;
+let selectedResultGoal = null;
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', (tab==='pledge'&&i===0)||(tab==='result'&&i===1)));
+  document.getElementById('tab-pledge').classList.toggle('active', tab==='pledge');
+  document.getElementById('tab-result').classList.toggle('active', tab==='result');
+}
+
+function toggleCheck(el, groupId) {
+  el.classList.toggle('selected');
+  const noneEl = document.getElementById(groupId + '-none');
+  if (noneEl && el !== noneEl) noneEl.classList.remove('selected');
+}
+
+function toggleNone(groupId) {
+  document.querySelectorAll('#' + groupId + ' .check-item').forEach(el => el.classList.remove('selected'));
+  document.getElementById(groupId + '-none').classList.add('selected');
+}
+
+function selectPlan(el) {
+  document.querySelectorAll('#r-plan .check-item').forEach(i => i.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+const pledgeFields = {
+  body: `<div class="field"><label class="label">목표</label><span class="sublabel">이 목표가 나에게 왜 중요한가요?</span><textarea id="p-goal-text" placeholder="예) 6개월 안에 체지방 5kg 감량"></textarea></div><div class="field"><label class="label">체중 현재 / 목표 (kg)</label><div class="before-after"><input type="number" id="p-m1b" placeholder="현재" step="0.1"><div class="arrow">→</div><input type="number" id="p-m1a" placeholder="목표" step="0.1"></div></div><div class="field"><label class="label">체지방률 현재 / 목표 (%)</label><div class="before-after"><input type="number" id="p-m2b" placeholder="현재" step="0.1"><div class="arrow">→</div><input type="number" id="p-m2a" placeholder="목표" step="0.1"></div></div>`,
+  strength: `<div class="field"><label class="label">목표</label><span class="sublabel">이 목표가 나에게 왜 중요한가요?</span><textarea id="p-goal-text" placeholder="예) 스쿼트 100kg 달성"></textarea></div><div class="field"><label class="label">스쿼트 현재 / 목표 (kg)</label><div class="before-after"><input type="number" id="p-m1b" placeholder="현재"><div class="arrow">→</div><input type="number" id="p-m1a" placeholder="목표"></div></div><div class="field"><label class="label">벤치프레스 현재 / 목표 (kg)</label><div class="before-after"><input type="number" id="p-m2b" placeholder="현재"><div class="arrow">→</div><input type="number" id="p-m2a" placeholder="목표"></div></div><div class="field"><label class="label">데드리프트 현재 / 목표 (kg)</label><div class="before-after"><input type="number" id="p-m3b" placeholder="현재"><div class="arrow">→</div><input type="number" id="p-m3a" placeholder="목표"></div></div>`,
+  posture: `<div class="field"><label class="label">목표</label><span class="sublabel">이 목표가 나에게 왜 중요한가요?</span><textarea id="p-goal-text" placeholder="예) 거북목 개선, 허리 통증 완화"></textarea></div>`,
+  independence: `<div class="field"><label class="label">목표</label><span class="sublabel">이 목표가 나에게 왜 중요한가요?</span><textarea id="p-goal-text" placeholder="예) PT 후 혼자 주 3회 운동 유지"></textarea></div><div class="field"><label class="label">목표 운동 빈도 (주 O회)</label><input type="number" id="p-m1b" placeholder="예) 3" min="1" max="7"></div>`
+};
+
+const resultFields = {
+  body: `<div class="field"><label class="label">체중 (kg)</label><div class="before-after"><input type="number" id="r-m1b" placeholder="다짐서 수치" step="0.1"><div class="arrow">→</div><input type="number" id="r-m1a" placeholder="현재" step="0.1"></div></div><div class="field"><label class="label">체지방률 (%)</label><div class="before-after"><input type="number" id="r-m2b" placeholder="다짐서 수치" step="0.1"><div class="arrow">→</div><input type="number" id="r-m2a" placeholder="현재" step="0.1"></div></div>`,
+  strength: `<div class="field"><label class="label">스쿼트 (kg)</label><div class="before-after"><input type="number" id="r-m1b" placeholder="다짐서 수치"><div class="arrow">→</div><input type="number" id="r-m1a" placeholder="현재"></div></div><div class="field"><label class="label">벤치프레스 (kg)</label><div class="before-after"><input type="number" id="r-m2b" placeholder="다짐서 수치"><div class="arrow">→</div><input type="number" id="r-m2a" placeholder="현재"></div></div><div class="field"><label class="label">데드리프트 (kg)</label><div class="before-after"><input type="number" id="r-m3b" placeholder="다짐서 수치"><div class="arrow">→</div><input type="number" id="r-m3a" placeholder="현재"></div></div>`,
+  posture: `<div class="field"><label class="label">목표했던 것</label><textarea id="r-goal-text" placeholder="다짐서에 적은 목표"></textarea></div><div class="field"><label class="label">지금 상태</label><textarea id="r-current" placeholder="현재 어떻게 달라졌나요?"></textarea></div>`,
+  independence: `<div class="field"><label class="label">목표 빈도 → 실제 빈도 (주 O회)</label><div class="before-after"><input type="number" id="r-m1b" placeholder="목표"><div class="arrow">→</div><input type="number" id="r-m1a" placeholder="실제"></div></div>`,
+  special: `<div class="field"><label class="label">PT에서 기대했던 것</label><textarea id="r-goal-text" placeholder="다짐서에 적은 내용"></textarea></div><div class="field"><label class="label">지금 어떻게 달라졌나요?</label><textarea id="r-current"></textarea></div>`
+};
+
+const changeOptions = {
+  body: ['체중 변화','체형 변화 (옷 핏, 라인)','식습관 변화','체력 향상'],
+  strength: ['무게 증가','자세 안정','운동 수행력 향상','근육량 증가'],
+  posture: ['통증 감소','가동범위 향상','일상 불편함 감소','자세 교정'],
+  independence: ['혼자 루틴 구성 가능','동작 숙지','헬스장 적응','운동 습관 형성']
+};
+
+function selectGoal(type, el, prefix) {
+  el.closest('.goal-type-grid').querySelectorAll('.goal-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  if (prefix === 'p') {
+    selectedPledgeGoal = type;
+    const f = document.getElementById('p-goal-fields');
+    f.style.display = 'block';
+    f.innerHTML = pledgeFields[type] || '';
+  } else {
+    selectedResultGoal = type;
+    const f = document.getElementById('r-goal-fields');
+    f.style.display = 'block';
+    f.innerHTML = resultFields[type] || '';
+    const changeEl = document.getElementById('r-change-options');
+    if (type === 'special') {
+      changeEl.innerHTML = `<textarea id="r-change-text" placeholder="가장 변화를 느낀 부분을 자유롭게 적어주세요"></textarea>`;
+    } else {
+      const opts = changeOptions[type];
+      changeEl.innerHTML = `<div class="check-group" id="r-change-group">${opts.map(o=>`<div class="check-item" onclick="this.classList.toggle('selected')">${o}</div>`).join('')}</div>`;
+    }
+  }
+}
+
+function getVal(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+
+async function submitPledge() {
+  if (!getVal('p-name')) { showToast('이름을 입력해주세요'); return; }
+  if (!selectedPledgeGoal) { showToast('목표 유형을 선택해주세요'); return; }
+  const btn = document.getElementById('btn-pledge');
+  btn.disabled = true; btn.textContent = '저장 중...';
+  const special = [...document.querySelectorAll('#p-special .check-item.selected')].map(el => el.textContent.trim()).join(', ');
+  const data = {
+    type: 'pledge', name: getVal('p-name'), phone: getVal('p-phone'),
+    startDate: getVal('p-start'), sessions: getVal('p-sessions'),
+    special, goalType: selectedPledgeGoal, goalText: getVal('p-goal-text'),
+    metric1Before: getVal('p-m1b'), metric1After: getVal('p-m1a'),
+    metric2Before: getVal('p-m2b'), metric2After: getVal('p-m2a'),
+    metric3Before: getVal('p-m3b'), metric3After: getVal('p-m3a'),
+    motivation: getVal('p-motivation')
+  };
+  try {
+    await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(data) });
+    showToast('다짐서가 저장됐어요');
+  } catch(e) { showToast('저장 실패. 다시 시도해주세요'); }
+  btn.disabled = false; btn.textContent = '저장하기';
+}
+
+async function submitResult() {
+  if (!getVal('r-name')) { showToast('이름을 입력해주세요'); return; }
+  if (!selectedResultGoal) { showToast('목표 유형을 선택해주세요'); return; }
+  const btn = document.getElementById('btn-result');
+  btn.disabled = true; btn.textContent = '저장 중...';
+  const changeGroup = document.getElementById('r-change-group');
+  const changePoints = changeGroup ? [...changeGroup.querySelectorAll('.check-item.selected')].map(el => el.textContent.trim()).join(', ') : getVal('r-change-text');
+  const plan = document.querySelector('#r-plan .check-item.selected');
+  const data = {
+    type: 'result', name: getVal('r-name'), writeDate: getVal('r-date'),
+    goalType: selectedResultGoal,
+    metric1Before: getVal('r-m1b'), metric1After: getVal('r-m1a'),
+    metric2Before: getVal('r-m2b'), metric2After: getVal('r-m2a'),
+    metric3Before: getVal('r-m3b'), metric3After: getVal('r-m3a'),
+    goalText: getVal('r-goal-text'), currentState: getVal('r-current'),
+    changePoints, plan: plan ? plan.textContent.trim() : '',
+    messageToTrainer: getVal('r-message'), trainerNote: getVal('r-trainer-note')
+  };
+  try {
+    await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(data) });
+    showToast('결과서가 저장됐어요');
+  } catch(e) { showToast('저장 실패. 다시 시도해주세요'); }
+  btn.disabled = false; btn.textContent = '저장하기';
+}
+
+function initSig(id) {
+  const canvas = document.getElementById(id);
+  const ctx = canvas.getContext('2d');
+  function resize() {
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+    canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+    ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    ctx.strokeStyle = '#1a1a1a';
+    ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  }
+  resize();
+  let drawing = false;
+  const getPos = (e) => { const r = canvas.getBoundingClientRect(); const src = e.touches ? e.touches[0] : e; return { x: src.clientX - r.left, y: src.clientY - r.top }; };
+  canvas.addEventListener('mousedown', e => { drawing=true; ctx.beginPath(); const p=getPos(e); ctx.moveTo(p.x,p.y); });
+  canvas.addEventListener('mousemove', e => { if(!drawing) return; const p=getPos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); });
+  canvas.addEventListener('mouseup', () => drawing=false);
+  canvas.addEventListener('mouseleave', () => drawing=false);
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing=true; ctx.beginPath(); const p=getPos(e); ctx.moveTo(p.x,p.y); }, {passive:false});
+  canvas.addEventListener('touchmove', e => { e.preventDefault(); if(!drawing) return; const p=getPos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); }, {passive:false});
+  canvas.addEventListener('touchend', () => drawing=false);
+}
+
+function clearSig(id) {
+  const canvas = document.getElementById(id);
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+}
+
+window.addEventListener('load', () => { initSig('sig-pledge'); initSig('sig-result'); });
+</script>
+</body>
+</html>
